@@ -7,6 +7,7 @@ import {
   getTheme,
   themeToCssVars,
 } from '../src/themes.js';
+import { parseColor, getContrastRatio } from '../src/utils/color.js';
 
 const EXPECTED_THEME_IDS = [
   'dracula',
@@ -125,7 +126,7 @@ describe('themeToCssVars', () => {
     assert.ok(cssVars.includes('--midnight-surface: #343746;'));
     assert.ok(cssVars.includes('--midnight-surface-alt: #44475a;'));
     assert.ok(cssVars.includes('--midnight-text: #f8f8f2;'));
-    assert.ok(cssVars.includes('--midnight-text-muted: #6272a4;'));
+    assert.ok(cssVars.includes('--midnight-text-muted: #96a0c2;'));
     assert.ok(cssVars.includes('--midnight-border: #44475a;'));
     assert.ok(cssVars.includes('--midnight-accent: #bd93f9;'));
     assert.ok(cssVars.includes('--midnight-link: #8be9fd;'));
@@ -145,4 +146,21 @@ describe('themeToCssVars', () => {
     assert.ok(cssVars.includes('--midnight-media-dim: 0.9;'));
     assert.ok(cssVars.includes('--midnight-sepia: 0%;'));
   });
+});
+
+describe('theme readability (WCAG AA)', () => {
+  const MIN_RATIO = 4.5;
+  for (const theme of Object.values(THEMES)) {
+    for (const fgKey of ['text', 'textMuted', 'link']) {
+      for (const bgKey of ['bg', 'surface']) {
+        it(`${theme.id}: ${fgKey} on ${bgKey} meets ${MIN_RATIO}:1`, () => {
+          const ratio = getContrastRatio(parseColor(theme[fgKey]), parseColor(theme[bgKey]));
+          assert.ok(
+            ratio >= MIN_RATIO,
+            `${theme.id} ${fgKey} ${theme[fgKey]} on ${bgKey} ${theme[bgKey]} is ${ratio.toFixed(2)}:1`
+          );
+        });
+      }
+    }
+  }
 });

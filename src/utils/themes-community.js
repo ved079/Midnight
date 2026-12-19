@@ -40,7 +40,7 @@ export const COMMUNITY_THEMES = {
     surface: '#343f44',
     surfaceAlt: '#3d484d',
     text: '#d3c6aa',
-    textMuted: '#9da9a0',
+    textMuted: '#a0aba3',
     border: '#475258',
     accent: '#a7c080',
     link: '#7fbbb3',
